@@ -1,0 +1,45 @@
+name: Update prices
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update agency and index
+        run: |
+          python3 <<'PY'
+          import re, pathlib
+          faq_old = "Domain aur hosting agar chahiye to wo alag se lagta hai, wo pehle hi bata diya jata hai \u2014 baad mein koi surprise nahi."
+          faq_new = "Hosting aur Domain Lifetime FREE hai \u2014 koi extra plan fee nahi."
+          p = pathlib.Path('agency.html')
+          s = p.read_text(encoding='utf-8')
+          pairs = [('5,199','7,799'),('5199','7799'),('5%2C199','7%2C799'),('10,999','9,499'),('10999','9499'),('10%2C999','9%2C499'),('Pro Rs 12,000','Pro Rs 10,000'),('7,799 - 12,000','7,799 - 10,000'),('7799 - 12000','7799 - 10000'),('"highPrice":"12000"','"highPrice":"10000"'),('>Rs 12,000<','>Rs 10,000<'),(faq_old,faq_new)]
+          for a,b in pairs:
+              print(a, s.count(a))
+              s = s.replace(a,b)
+          s, n = re.subn(r"price:'Rs 12,000',per:'(?!PER MONTH)", "price:'Rs 10,000',per:'", s)
+          print('pro card', n)
+          s, n = re.subn(r'price:"Rs 12,000",per:"(?!PER MONTH)', 'price:"Rs 10,000",per:"', s)
+          print('pro card dq', n)
+          anchor = '<section id="pricing"><div class="wrap">'
+          line = '<p style="text-align:center;font-size:1.25em;font-weight:800;color:#7CFC9A;margin:18px 0">Hosting aur Domain Lifetime FREE \u2014 koi extra plan fee nahi.</p>'
+          if 'Hosting aur Domain Lifetime FREE' not in s and anchor in s:
+              s = s.replace(anchor, anchor + line, 1)
+              print('hosting line inserted')
+          p.write_text(s, encoding='utf-8')
+          q = pathlib.Path('index.html')
+          t = q.read_text(encoding='utf-8')
+          print('index faq', t.count(faq_old))
+          t = t.replace(faq_old, faq_new)
+          q.write_text(t, encoding='utf-8')
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add agency.html index.html
+          git diff --cached --stat
+          git commit -m "Update agency prices to Rs 7,799-10,000 and add lifetime free hosting/domain line"
+          git push
