@@ -11,7 +11,7 @@ jobs:
         run: |
           python3 <<'PY'
           import re, pathlib
-          faq_old = "Domain aur hosting agar chahiye to wo alag se lagta hai, wo pehle hi bata diya jata hai \u2014 baad mein koi surprise nahi."
+          faq_old = "Domain aur hosting agar chahiye to wo alag se pehle bata kar liya jata hai, chhupa hua kharcha nahi hota."
           faq_new = "Hosting aur Domain Lifetime FREE hai \u2014 koi extra plan fee nahi."
           p = pathlib.Path('agency.html')
           s = p.read_text(encoding='utf-8')
